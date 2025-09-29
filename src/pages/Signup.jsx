@@ -51,24 +51,28 @@ function Signup() {
     setBackendError("");
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/register", {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        password: formData.password,
-      });
+      const res = await axios.post(
+        "https://full-stack-backend-2-3qb9.onrender.com/api/auth/register",
+        {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          password: formData.password,
+        },
+        {
+          withCredentials: true, // agar cookies handle karna ho
+        }
+      );
 
       console.log("Signup Response:", res.data);
+      setLoadingRedirect(true);
 
-       setLoadingRedirect(true);
-
-  // 2 second baad navigate karo
-  setTimeout(() => {
-    navigate("/login");
-  }, 3000);
-
+      // 3 seconds baad login page par redirect
+      setTimeout(() => {
+        navigate("/login");
+      }, 3000);
     } catch (err) {
-      console.error(err);
+      console.error("Signup error:", err);
       setBackendError(
         err.response?.data?.msg || "Something went wrong, please try again!"
       );
@@ -76,7 +80,7 @@ function Signup() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-black to-yellow-400 ">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-black to-yellow-400">
       <motion.div
         initial={{ opacity: 0, scale: 0.8, y: 50 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -89,119 +93,130 @@ function Signup() {
         <p className="text-gray-300 mb-6 text-center">
           Fill in the details to sign up
         </p>
-{loadingRedirect ? (
-  <Loader />
-) : (
-        <form onSubmit={handleSubmit}>
-          {/* First & Last Name */}
-          <div className="flex gap-3 mb-3">
-            <div className="w-1/2">
+
+        {loadingRedirect ? (
+          <Loader />
+        ) : (
+          <form onSubmit={handleSubmit}>
+            {/* First & Last Name */}
+            <div className="flex gap-3 mb-3">
+              <div className="w-1/2">
+                <input
+                  type="text"
+                  name="firstName"
+                  placeholder="First Name"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                />
+                {errors.firstName && (
+                  <p className="text-red-400 text-xs mt-1">
+                    {errors.firstName}
+                  </p>
+                )}
+              </div>
+              <div className="w-1/2">
+                <input
+                  type="text"
+                  name="lastName"
+                  placeholder="Last Name"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                />
+                {errors.lastName && (
+                  <p className="text-red-400 text-xs mt-1">
+                    {errors.lastName}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Email */}
+            <div className="mb-3">
               <input
-                type="text"
-                name="firstName"
-                placeholder="First Name"
-                value={formData.firstName}
+                type="email"
+                name="email"
+                placeholder="Email"
+                value={formData.email}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
               />
-              {errors.firstName && (
-                <p className="text-red-400 text-xs mt-1">{errors.firstName}</p>
+              {errors.email && (
+                <p className="text-red-400 text-xs mt-1">{errors.email}</p>
               )}
             </div>
-            <div className="w-1/2">
+
+            {/* Password */}
+            <div className="relative mb-3">
               <input
-                type="text"
-                name="lastName"
-                placeholder="Last Name"
-                value={formData.lastName}
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Password"
+                value={formData.password}
                 onChange={handleChange}
                 className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
               />
-              {errors.lastName && (
-                <p className="text-red-400 text-xs mt-1">{errors.lastName}</p>
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-2.5 text-gray-400 hover:text-yellow-400"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+              {errors.password && (
+                <p className="text-red-400 text-xs mt-1">{errors.password}</p>
               )}
             </div>
-          </div>
 
-          {/* Email */}
-          <div className="mb-3">
-            <input
-              type="email"
-              name="email"
-              placeholder="Email"
-              value={formData.email}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-            />
-            {errors.email && (
-              <p className="text-red-400 text-xs mt-1">{errors.email}</p>
-            )}
-          </div>
+            {/* Confirm Password */}
+            <div className="relative mb-4">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                placeholder="Confirm Password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }
+                className="absolute right-4 top-2.5 text-gray-400 hover:text-yellow-400"
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
+              </button>
+              {errors.confirmPassword && (
+                <p className="text-red-400 text-xs mt-1">
+                  {errors.confirmPassword}
+                </p>
+              )}
+            </div>
 
-          {/* Password */}
-          <div className="relative mb-3">
-            <input
-              type={showPassword ? "text" : "password"}
-              name="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-2.5 text-gray-400 hover:text-yellow-400"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-            {errors.password && (
-              <p className="text-red-400 text-xs mt-1">{errors.password}</p>
-            )}
-          </div>
-
-          {/* Confirm Password */}
-          <div className="relative mb-4">
-            <input
-              type={showConfirmPassword ? "text" : "password"}
-              name="confirmPassword"
-              placeholder="Confirm Password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-full bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-4 top-2.5 text-gray-400 hover:text-yellow-400"
-            >
-              {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-            {errors.confirmPassword && (
-              <p className="text-red-400 text-xs mt-1">
-                {errors.confirmPassword}
+            {/* Backend Error */}
+            {backendError && (
+              <p className="text-red-500 text-sm mb-2 text-center">
+                {backendError}
               </p>
             )}
-          </div>
 
-          {/* Backend Error */}
-          {backendError && (
-            <p className="text-red-500 text-sm mb-2 text-center">
-              {backendError}
-            </p>
-          )}
-
-          {/* Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            type="submit"
-            className="w-full mb-4 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold py-2 rounded-full transition"
-          >
-            SIGN UP
-          </motion.button>
-        </form>
-)}
+            {/* Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              type="submit"
+              className="w-full mb-4 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold py-2 rounded-full transition"
+            >
+              SIGN UP
+            </motion.button>
+          </form>
+        )}
 
         {/* Switch to login */}
         <p className="text-sm text-center text-gray-400">
@@ -213,15 +228,15 @@ function Signup() {
             Log in
           </span>
         </p>
-        <div onClick={()=>navigate("/")}>
-      <button className="w-40 ml-20 mt-4 mb-4 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold py-2 rounded-full transition ">Go Back</button>
-      </div>
-      </motion.div>
 
+        <div onClick={() => navigate("/")}>
+          <button className="w-40 ml-20 mt-4 mb-4 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold py-2 rounded-full transition">
+            Go Back
+          </button>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
-export default Signup;0
-
- 
+export default Signup;
